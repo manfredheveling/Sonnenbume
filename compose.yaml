@@ -1,0 +1,43 @@
+services:
+  app:
+    build: .
+    network_mode: host
+    env_file: .env.production
+    restart: unless-stopped
+    volumes:
+      - app_data:/app/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  livekit:
+    image: livekit/livekit-server:v1.14.1
+    network_mode: host
+    command: ["--config", "/etc/livekit.yaml"]
+    volumes:
+      - ./deploy/livekit.generated.yaml:/etc/livekit.yaml:ro
+    restart: unless-stopped
+    depends_on:
+      - redis
+  redis:
+    image: redis:7-alpine
+    network_mode: host
+    command: ["redis-server", "--bind", "127.0.0.1", "--port", "6379", "--protected-mode", "yes"]
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+  proxy:
+    image: caddy:2-alpine
+    network_mode: host
+    env_file: .env.production
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    restart: unless-stopped
+volumes:
+  app_data:
+  redis_data:
+  caddy_data:
+  caddy_config:
