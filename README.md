@@ -18,3 +18,9 @@ Node.js 22.13+ (SQLite integriert), npm. `npm install`, `npm run build`, dann Um
 
 ## Offene Sicherheits- und Funktionstests
 Admin-Mikrofonsperren wirken im ersten Entwurf nur auf die aktuelle Medienverbindung. Sperren, Token-Widerruf/Rejoin, Bildschirmfreigabe-Berechtigungen bei Verbindungsabbruch und Browser-Benutzeraktivierung müssen vor dem produktiven Einsatz mit echtem LiveKit geprüft werden. Der Entwurf setzt eine einzelne Backend-Instanz voraus. Frontend und Login-API werden zunächst vom selben HTTPS-Server ausgeliefert; GitHub dient zur Versionsverwaltung.
+
+## Verifizierter Stand 0.1 (16.12.2026)
+- npm-Abhängigkeiten installiert; `package-lock.json` liegt vor.
+- `npm run check` und `npm run build` erfolgreich (Hinweis: großer Client-Bundle, Optimierung offen).
+- Lokaler HTTP-Integrationstest: Startseite, Registrierung, Admin-Anmeldung, Freigabe, Nutzer-Anmeldung, Ablehnung unberechtigter Admin-Aufrufe, Ablehnung fremder Origins, Kontosperre und Sitzungsentzug bestanden. Token-Endpunkt meldet ohne LiveKit korrekt 503.
+- Echte WebRTC-Verbindungen, Bildschirmfreigabe, Audio, Medienmoderation, Sicherheits-Härtung und Lasttest bleiben offen.
