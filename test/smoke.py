@@ -1,5 +1,5 @@
 """Lokale HTTP-Tests ohne LiveKit, nur temporäre Testdaten. Vorher npm run build."""
-import os,subprocess,urllib.request,urllib.error,http.cookiejar,json,time,secrets,tempfile,pathlib,socket
+import sqlite3,os,subprocess,urllib.request,urllib.error,http.cookiejar,json,time,secrets,tempfile,pathlib,socket
 root=pathlib.Path(__file__).resolve().parents[1]
 with socket.socket() as sock:
     sock.bind(("127.0.0.1",0)); port=sock.getsockname()[1]
@@ -51,5 +51,33 @@ with tempfile.TemporaryDirectory() as temp:
         subprocess.run(["node",str(root/"backup.mjs")],cwd=temp,check=True,capture_output=True)
         assert len(list((p/"data/backups").glob("*.sqlite")))==1
         print("PASS SQLite Backup")
+        snapshot=next((p/"data/backups").glob("*.sqlite"))
+        target=p/"data/restored.sqlite"
+        subprocess.run(["node",str(root/"restore.mjs"),str(snapshot),str(target)],cwd=temp,check=True,capture_output=True)
+        with sqlite3.connect(target) as recovered:
+            assert recovered.execute("PRAGMA integrity_check").fetchone()==("ok",)
+            assert recovered.execute("SELECT COUNT(*) FROM users").fetchone()==(2,)
+            assert recovered.execute("SELECT COUNT(*) FROM sessions").fetchone()==(0,)
+            assert recovered.execute("SELECT role FROM users WHERE name='TestOwner'").fetchone()==("owner",)
+        print("PASS Wiederherstellung, Konten und Rollen erhalten, Sitzungen verworfen")
+        retry=subprocess.run(["node",str(root/"restore.mjs"),str(snapshot),str(target)],cwd=temp,capture_output=True)
+        assert retry.returncode!=0
+        with sqlite3.connect(target) as recovered:
+            assert recovered.execute("SELECT COUNT(*) FROM users").fetchone()==(2,)
+        print("PASS Kein Überschreiben vorhandener Wiederherstellung")
+        bad=p/"bad.sqlite";bad.write_bytes(b"not sqlite")
+        retry=subprocess.run(["node",str(root/"restore.mjs"),str(bad),str(p/"data/invalid.sqlite")],cwd=temp,capture_output=True)
+        assert retry.returncode!=0 and not (p/"data/invalid.sqlite").exists()
+        print("PASS Defekte Sicherung abgewiesen")
+        # Vorhandene alte Sicherung löst sofort eine tägliche Sicherung aus.
+        past=time.time()-15*86400;os.utime(snapshot,(past,past))
+        worker=subprocess.Popen(["node",str(root/"backup.mjs"),"--daily"],cwd=temp,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+        try:
+            for i in range(50):
+                if not snapshot.exists() and len(list((p/"data/backups").glob("*.sqlite")))==1:break
+                time.sleep(.1)
+            else:raise AssertionError("Automatische Sicherung oder Aufbewahrung fehlgeschlagen.")
+            print("PASS Automatische Sicherung und 14-Tage-Aufbewahrung")
+        finally:worker.terminate();worker.wait(timeout=5)
     finally:
         s.terminate(); s.wait(timeout=5)
