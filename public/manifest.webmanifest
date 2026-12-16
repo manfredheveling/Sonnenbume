@@ -1,0 +1,17 @@
+{
+  "name": "Sonnenbume",
+  "short_name": "Sonnenbume",
+  "lang": "de",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#17251e",
+  "theme_color": "#17251e",
+  "icons": [
+    {
+      "src": "/flower.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
