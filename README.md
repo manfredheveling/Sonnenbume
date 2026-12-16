@@ -29,3 +29,7 @@ Admin-Mikrofonsperren wirken im ersten Entwurf nur auf die aktuelle Medienverbin
 Hauptadministrator (Owner), delegierbare Adminrechte und einzeln aktivierbares Recht, den Sprachraum neu zu starten. Kein Neustart des Betriebssystems durch die App. Rollenänderungen und Raumneustarts werden protokolliert. Container-Installationsentwurf und Konfigurationsgenerator: deploy/README.md. Lokal vorbereitete Bildschirmfreigabe fragt die Browser-Berechtigung vor dem Medienserver an; persistente Mikrofonsperren und signierter Join-Webhook sind ergänzt. Tests am realen Medienserver bleiben erforderlich.
 
 Verifiziert 0.2: npm-Build und Syntaxprüfung erfolgreich; `python3 test/smoke.py` nach Build prüft 22 lokale Fälle inklusive Owner-Rechte, Delegation, Audit, Sicherung und Sitzungssperre. Compose-YAML statisch geprüft. Kein echter Neustart oder Live-Medienversuch ohne gemieteten Server durchgeführt.
+
+
+## Datensicherung und Wiederherstellung (16.12.2026)
+Tägliche lokale SQLite-Sicherung mit Integritätsprüfung und 14-Tage-Aufbewahrung, separater netzloser Backup-Dienst im Compose-Entwurf. Wiederherstellung nur als neue geprüfte Kopie, ohne alte Anmeldesitzungen. Konten, Rollen und Sperren bleiben erhalten. Lokale Tests inklusive defekter Sicherung, Schutz vor Überschreiben und automatischer Sicherung bestanden. Externe verschlüsselte Sicherungen, Compose-Laufzeit und echter Wechsel auf dem Zielserver bleiben offen.
