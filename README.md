@@ -24,3 +24,8 @@ Admin-Mikrofonsperren wirken im ersten Entwurf nur auf die aktuelle Medienverbin
 - `npm run check` und `npm run build` erfolgreich (Hinweis: großer Client-Bundle, Optimierung offen).
 - Lokaler HTTP-Integrationstest: Startseite, Registrierung, Admin-Anmeldung, Freigabe, Nutzer-Anmeldung, Ablehnung unberechtigter Admin-Aufrufe, Ablehnung fremder Origins, Kontosperre und Sitzungsentzug bestanden. Token-Endpunkt meldet ohne LiveKit korrekt 503.
 - Echte WebRTC-Verbindungen, Bildschirmfreigabe, Audio, Medienmoderation, Sicherheits-Härtung und Lasttest bleiben offen.
+
+## 0.2 – Servervorbereitung und Administratoren
+Hauptadministrator (Owner), delegierbare Adminrechte und einzeln aktivierbares Recht, den Sprachraum neu zu starten. Kein Neustart des Betriebssystems durch die App. Rollenänderungen und Raumneustarts werden protokolliert. Container-Installationsentwurf und Konfigurationsgenerator: deploy/README.md. Lokal vorbereitete Bildschirmfreigabe fragt die Browser-Berechtigung vor dem Medienserver an; persistente Mikrofonsperren und signierter Join-Webhook sind ergänzt. Tests am realen Medienserver bleiben erforderlich.
+
+Verifiziert 0.2: npm-Build und Syntaxprüfung erfolgreich; `python3 test/smoke.py` nach Build prüft 22 lokale Fälle inklusive Owner-Rechte, Delegation, Audit, Sicherung und Sitzungssperre. Compose-YAML statisch geprüft. Kein echter Neustart oder Live-Medienversuch ohne gemieteten Server durchgeführt.
