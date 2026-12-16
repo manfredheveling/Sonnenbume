@@ -1,0 +1,23 @@
+{
+  "name": "sonnenbume",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "vite build",
+    "start": "node --env-file-if-exists=.env server.mjs",
+    "dev": "vite --host 127.0.0.1",
+    "check": "node --check server.mjs && node --check app.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "livekit-client": "^2.26.3",
+    "livekit-server-sdk": "^2.20.2"
+  },
+  "devDependencies": {
+    "vite": "^6.4.0"
+  }
+}
