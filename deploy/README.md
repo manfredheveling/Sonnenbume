@@ -13,3 +13,12 @@ Für einen eigenen Linux-Server oder VPS mit öffentlicher IP. Kein Server wurde
 Nur der Hauptadministrator vergibt Admin- und Raum-Neustartrechte. Ein autorisierter Neustart trennt die Teilnehmer; der VPS und LiveKit bleiben online. Keine Weboberfläche für Root/Host-Kommandos.
 
 Wichtig: Docker ist hier nicht verfügbar, Compose wurde nur statisch geprüft. Tatsächlicher LiveKit-Dienst, Ports, TURN, Zertifikate, Schlüssel und Firewall sind erst auf dem ausgewählten Server zu prüfen. Produktionsfreigabe erst nach Tests. Referenzen: https://docs.livekit.io/transport/self-hosting/vm/ und https://docs.livekit.io/transport/self-hosting/deployment/ .
+
+## Automatische Sicherung und Wiederherstellung
+Der zusätzliche Compose-Dienst `backup` verwendet dieselbe lokal gebaute App-Image-Version, ohne Netzwerkzugriff. Er erstellt bei Bedarf nach jeweils 24 Stunden eine konsistente SQLite-Sicherung (Konten, Rollen, Sperren, Protokoll); Prüfintervall 15 Minuten. Nach erfolgreicher Sicherung werden ältere Sicherungen nach 14 Tagen gelöscht, die jüngste bleibt erhalten. Der SQLite-Integritätstest geschieht vor der Veröffentlichung der Sicherungsdatei.
+
+- Kontrolle: `docker compose --env-file .env.production logs --tail=30 backup`.
+- Manuelle zusätzliche Sicherung: siehe Schritt 8. Das Volume ist keine externe Sicherung: regelmäßig eine geprüfte Kopie verschlüsselt außerhalb des VPS aufbewahren. Automatischer externer Transfer ist noch nicht eingerichtet.
+- Wiederherstellung zunächst als separate Testdatei, niemals direkt in die laufende Datenbank: `docker compose --env-file .env.production exec -T app node restore.mjs data/backups/DATEINAME.sqlite data/restored.sqlite`. Der Befehl prüft die Sicherung, erhält Konten/Rollen, verwirft alle alten Sitzungen und verweigert vorhandene Zieldateien.
+- Für tatsächlichen Notfallwechsel erst Wartungsfenster, App und Backup-Dienst vollständig stoppen, ursprüngliche Datenbank inklusive WAL/SHM sicher archivieren, die geprüfte Wiederherstellungskopie als neue Datenbank übernehmen und Dienste neu starten. Vorher kein Löschen; nachher Anmeldung, Rollen, Sperren und LiveKit prüfen. Diesen Austausch erst auf dem Zielserver unter Aufsicht durchführen.
+- Keine Sprach- oder Bildschirmaufzeichnungen werden durch dieses Datenbankbackup erstellt.
