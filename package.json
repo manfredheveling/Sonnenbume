@@ -10,7 +10,7 @@
     "build": "vite build",
     "start": "node --env-file-if-exists=.env server.mjs",
     "dev": "vite --host 127.0.0.1",
-    "check": "node --check server.mjs && node --check app.js && node --check backup.mjs"
+    "check": "node --check server.mjs && node --check app.js && node --check backup.mjs && node --check restore.mjs"
   },
   "dependencies": {
     "express": "^5.1.0",
